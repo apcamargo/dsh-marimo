@@ -271,7 +271,7 @@ async function main() {
 		assert.ok(skill.content.includes("Required first kernel command"));
 		assert.ok(skill.content.includes("StaleCellError"));
 		assert.ok(skill.content.includes("Rich Representations"));
-		assert.equal(section.text({ agent: AGENT }), "");
+		assert.equal(section.text({ session: AGENT.session }), "");
 		assert.equal(section.text({}), "");
 
 		const pairCommand = ctx.state.registeredCommands.find((definition) => definition.name === "marimo-pair");
@@ -309,11 +309,13 @@ async function main() {
 		assert.ok(AGENT.followups[1].content[0].text.includes(url));
 		assert.ok(AGENT.followups[1].content[0].text.includes("marimo-pair"));
 		// Only paired sessions receive the policy section.
-		const policy = section.text({ agent: AGENT });
+		const policy = section.text({ session: AGENT.session });
 		assert.ok(policy.includes(url));
 		assert.ok(policy.includes("/tmp/e2e-nb.py"));
 		assert.ok(policy.includes("MUST NOT modify the notebook's .py file"));
-		assert.equal(section.text({ agent: makeAgent("session-other") }), "");
+		// The policy reads the assembly's Session, not the old agent field.
+		assert.equal(section.text({ agent: AGENT }), "");
+		assert.equal(section.text({ session: makeAgent("session-other").session }), "");
 
 		const again = await runPair("");
 		assert.equal(again.kind, "error");
@@ -364,7 +366,7 @@ async function main() {
 		assert.equal(doneRecord.marimoSessionId, undefined);
 		// Keep the title pin after ending so the next pairing can recognize it.
 		assert.equal(doneRecord.title, "marimo · e2e-nb.py");
-		assert.equal(section.text({ agent: AGENT }), "");
+		assert.equal(section.text({ session: AGENT.session }), "");
 
 		const endAgain = await runEnd("");
 		assert.equal(endAgain.kind, "error");
