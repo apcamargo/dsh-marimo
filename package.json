@@ -1,6 +1,6 @@
 {
   "name": "@apcamargo/dsh-marimo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Work with a coding agent in a live marimo notebook through DeepSeek Harness",
   "type": "module",
   "main": "lib/index.js",
@@ -49,35 +49,36 @@
     "url": "git+https://github.com/apcamargo/dsh-marimo.git"
   },
   "scripts": {
-    "test": "node test/smoke.js && node test/integration.js && node test/e2e.js"
+    "test": "node --test test/client.js && node test/smoke.js && node test/integration.js && node test/e2e.js"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.20.0",
-    "zod": "^4.6.6"
+    "@deepseek-ai/schemastery": "3.20.0",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-agent": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-commands": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-skill": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-storage-domain": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "^0.3.0-rc.2",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-agent": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-commands": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-skill": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-storage-domain": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.3.0-rc.2 <0.3.1-0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.2 <0.3.1-0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-commands": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
-    "typescript": "^5.9.3"
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-skill": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.3",
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": ">=0.3.0-rc.2 <0.3.1-0"
   },
   "dsh": {
     "bundle": {

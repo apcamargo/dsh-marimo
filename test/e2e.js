@@ -1,8 +1,6 @@
 /**
- * Test the full plugin flow with harness-shaped mocks and a fake marimo server.
- * Exercise pairing, policy rendering, tool targeting, and teardown through
- * real command and tool handlers.
- *
+ * Test pairing, policy rendering, tool targeting, and teardown with
+ * harness-shaped mocks and a fake marimo server.
  * @module @apcamargo/dsh-marimo/e2e
  */
 
@@ -248,7 +246,6 @@ async function main() {
 		);
 		process.env.XDG_STATE_HOME = stateHome;
 
-		// --- apply registers every surface ------------------------------------
 		const ctx = mockCtx();
 		assert.equal(name, "dsh-marimo");
 		assert.deepEqual(inject, ["commands", "tools", "systemPrompt", "skills", "storageDomain"]);
@@ -270,7 +267,7 @@ async function main() {
 		assert.deepEqual(skill.invocation, { modelInvocable: true, userInvocable: false });
 		assert.ok(skill.content.includes("Required first kernel command"));
 		assert.ok(skill.content.includes("StaleCellError"));
-		assert.ok(skill.content.includes("Rich Representations"));
+		assert.ok(skill.content.includes("Rich representations"));
 		assert.equal(section.text({ session: AGENT.session }), "");
 		assert.equal(section.text({}), "");
 
@@ -279,7 +276,6 @@ async function main() {
 		const runPair = (rawInput, agent = AGENT, signal = new AbortController().signal) => pairCommand.handler({ commandId: "e2e-cmd", agent, rawInput, attachments: [], signal });
 		const runEnd = (rawInput, agent = AGENT, signal = new AbortController().signal) => endCommand.handler({ commandId: "e2e-cmd", agent, rawInput, attachments: [], signal });
 
-		// --- pairing failure leaves state untouched ----------------------------
 		const deadResult = await runPair("http://127.0.0.1:59997");
 		assert.equal(deadResult.kind, "error");
 		assert.ok(/No marimo answered/.test(deadResult.text));
@@ -290,7 +286,6 @@ async function main() {
 		assert.ok(AGENT.followups[0].content[0].text.includes("No marimo answered"));
 		assert.ok(AGENT.followups[0].content[0].text.includes("human command"));
 
-		// --- the full pairing flow --------------------------------------------
 		const started = await runPair("");
 		assert.equal(started.kind, "success", `expected success, got: ${JSON.stringify(started)}`);
 		assert.ok(started.text.includes("Pairing started"));
@@ -312,7 +307,6 @@ async function main() {
 		const policy = section.text({ session: AGENT.session });
 		assert.ok(policy.includes(url));
 		assert.ok(policy.includes("/tmp/e2e-nb.py"));
-		assert.ok(policy.includes("MUST NOT modify the notebook's .py file"));
 		// The policy reads the assembly's Session, not the old agent field.
 		assert.equal(section.text({ agent: AGENT }), "");
 		assert.equal(section.text({ session: makeAgent("session-other").session }), "");
@@ -326,7 +320,6 @@ async function main() {
 		// Usage errors stay in the composer and add no conversation turn.
 		assert.equal(AGENT.followups.length, 2);
 
-		// --- tools against the paired state -----------------------------------
 		const executeTool = ctx.state.registeredTools.find((definition) => definition.name === "marimo_execute_code");
 		assert.ok(executeTool);
 		const value = await executeTool.execute({ code: "print(df.head())" }, {
@@ -355,11 +348,10 @@ async function main() {
 			(error) => /Ask the user to run \/marimo-pair/.test(error.message),
 		);
 
-		// --- ending the pairing ------------------------------------------------
 		const summary = await runEnd("summary");
 		assert.equal(summary.kind, "success");
 		assert.equal(AGENT.followups.length, 3);
-		assert.ok(AGENT.followups[2].content[0].text.includes("Notebook Changes"));
+		assert.ok(AGENT.followups[2].content[0].text.includes("Notebook changes"));
 		const doneRecord = ctx.table.get(AGENT.id);
 		assert.equal(doneRecord.active, false);
 		assert.equal(doneRecord.url, undefined);
@@ -398,7 +390,6 @@ async function main() {
 		const doneAgain = await runEnd("done");
 		assert.equal(doneAgain.kind, "success");
 
-		// --- select one notebook through the public command grammar -------------
 		const multi = createFakeMarimo({ sessions: { a: { path: "/tmp/a.py" }, b: { path: "/tmp/b.py" } } });
 		await new Promise((resolve) => multi.server.listen(0, "127.0.0.1", resolve));
 		const multiUrl = `http://127.0.0.1:${multi.server.address().port}`;
@@ -419,7 +410,6 @@ async function main() {
 		assert.deepEqual(multi.seen.executeSessionIds, ["b"]);
 		await closeFakeMarimo(multi);
 
-		// --- select an exact session when a file is duplicated ------------------
 		const duplicate = createFakeMarimo({ sessions: { first: { path: "/tmp/shared.py" }, second: { path: "/tmp/shared.py" } } });
 		await new Promise((resolve) => duplicate.server.listen(0, "127.0.0.1", resolve));
 		const duplicateUrl = `http://127.0.0.1:${duplicate.server.address().port}`;
@@ -434,7 +424,6 @@ async function main() {
 		assert.deepEqual(duplicate.seen.executeSessionIds, ["second"]);
 		await closeFakeMarimo(duplicate);
 
-		// --- filename-only pairing retains identity and title -------------------
 		const filenameOnly = createFakeMarimo({ sessions: { only: { filename: "/tmp/filename-only.py" } } });
 		await new Promise((resolve) => filenameOnly.server.listen(0, "127.0.0.1", resolve));
 		const filenameUrl = `http://127.0.0.1:${filenameOnly.server.address().port}`;
@@ -447,7 +436,6 @@ async function main() {
 		assert.equal(filenameOnly.seen.executeBodies.length, 1);
 		await closeFakeMarimo(filenameOnly);
 
-		// --- ambiguous and unknown sessions cannot be silently refreshed -------
 		const duplicateRefresh = createFakeMarimo({ sessions: { first: { path: "/tmp/paired.py" }, second: { path: "/tmp/paired.py" } } });
 		await new Promise((resolve) => duplicateRefresh.server.listen(0, "127.0.0.1", resolve));
 		const duplicateRefreshUrl = `http://127.0.0.1:${duplicateRefresh.server.address().port}`;
@@ -470,7 +458,6 @@ async function main() {
 		}
 		await closeFakeMarimo(unknownRefresh);
 
-		// --- status preserves meaningful authentication and policy failures ----
 		const unauthorized = createFakeMarimo({ sessionStatus: 401 });
 		await new Promise((resolve) => unauthorized.server.listen(0, "127.0.0.1", resolve));
 		const unauthorizedUrl = `http://127.0.0.1:${unauthorized.server.address().port}`;
@@ -492,7 +479,6 @@ async function main() {
 			assert.match(result.text, /allowRemoteHosts/);
 		}
 
-		// --- status cancellation reaches the caller -----------------------------
 		for (const [suffix, runStatus] of [["pair", runPair], ["end", runEnd]]) {
 			let requestSeen;
 			const seen = new Promise((resolve) => {
@@ -517,7 +503,6 @@ async function main() {
 			await closeFakeMarimo(stalled);
 		}
 
-		// --- teardown ordering -------------------------------------------------
 		for (const effect of [...ctx.state.effects].reverse()) {
 			await effect.disposer?.();
 		}
@@ -533,7 +518,6 @@ async function main() {
 		// Release the projection before closing the domain so wire views never read closed storage.
 		assert.deepEqual(ctx.state.teardownOrder, ["projection", "domain"]);
 
-		// --- unload mid-tool: the lifetime signal aborts the call --------------
 		// With no pairing, call the tool by explicit URL against a hung server.
 		// Only the plugin lifetime signal can settle the call.
 		const hangCtx = mockCtx();

@@ -5,9 +5,9 @@
 
 # dsh-marimo
 
-Share a live [marimo](https://marimo.io) notebook with your coding agent through DeepSeek Harness. The agent can start a notebook or connect to one you already have open. It can inspect data and edit cells while you watch the results update in marimo.
+Share a live [marimo](https://marimo.io) notebook with your coding agent through DeepSeek Harness. The agent can start or connect to a notebook, inspect data, and edit cells while results update live.
 
-Run `/marimo-pair` to connect the notebook's Python kernel to your session. When you're finished, run `/end-marimo-pair` to disconnect. While paired, a button under the message composer opens the notebook in your browser.
+Run `/marimo-pair` to connect the notebook's Python kernel to your session, and `/end-marimo-pair` to disconnect. While paired, a composer button named after the notebook opens it in the right-sidebar Browser.
 
 ## Install
 
@@ -19,41 +19,39 @@ dsh plugin --profile web add https://github.com/apcamargo/dsh-marimo.git
 
 ## Using the plugin
 
-### `/marimo-pair [status|<url> [--file <path>|--session <id>]]`
+### `/marimo-pair`
 
-Start a discoverable notebook with:
+Start marimo with `--no-token` so `/marimo-pair` can find it:
 
 ```bash
 marimo edit notebook.py --no-token
 ```
 
-Run `/marimo-pair` without a URL to discover servers. If only one is reachable, the plugin pairs with it. If several are running, choose a URL from the list and run:
+Run `/marimo-pair` without a URL to discover servers. If only one server is reachable, the plugin pairs with it. If several are running, choose one and run:
 
 ```bash
 /marimo-pair http://localhost:2718
 ```
 
-If several notebooks are open on that server, select one by file path:
+To choose among open notebooks, pass a path:
 
 ```bash
 /marimo-pair http://localhost:2718 --file /path/to/notebook.py
 ```
 
-If several sessions share the same file path, select the exact session ID instead:
+If sessions share a path, select the exact session ID instead:
 
 ```bash
 /marimo-pair http://localhost:2718 --session <id>
 ```
 
-Starting marimo with `--no-token` registers the server so `/marimo-pair` can discover it. If the notebook declares dependencies in a PEP 723 `# /// script` header, also use `--sandbox` to run it in an isolated environment with those dependencies. If `/marimo-pair` can't find a server, the command prints instructions for starting one.
+Add `--sandbox` for a notebook with inline dependencies in a `# /// script` block, to run it in an isolated environment. If `/marimo-pair` can't find a server, it prints start-up instructions.
 
-Each DeepSeek Harness session maintains its own pairing, so multiple sessions can connect to the same server without affecting one another. To switch servers within a session, run `/end-marimo-pair` first, then run `/marimo-pair` with the new server.
+To switch servers, run `/end-marimo-pair`, then pair again.
 
 `/marimo-pair status` checks the server and lists its open notebooks.
 
-When you pair, the plugin gives an untitled session a temporary title based on the notebook name. It leaves existing session titles unchanged.
-
-### `/end-marimo-pair [status|summary|done]`
+### `/end-marimo-pair`
 
 ```bash
 /end-marimo-pair         # summarize and disconnect
@@ -62,7 +60,7 @@ When you pair, the plugin gives an untitled session a temporary title based on t
 /end-marimo-pair status  # show pairing and server status
 ```
 
-The summary includes what you asked for, cell changes, the notebook's current state, and any remaining notes.
+The summary covers your requests, cell changes, notebook state, and remaining notes.
 
 ## Configuration
 
@@ -70,21 +68,17 @@ The summary includes what you asked for, cell changes, the notebook's current st
 - id: dsh-marimo
   name: "@apcamargo/dsh-marimo"
   config:
-    executeTimeoutMs: 120000   # code execution timeout
-    healthTimeoutMs: 2000      # health-check timeout
-    sessionsTimeoutMs: 5000    # session-list timeout
-    tokenEnvVar: MARIMO_TOKEN  # token variable name
-    extraRegistryDirs: []      # extra registry directories
-    allowRemoteHosts: []       # allowed remote hosts
+    tokenEnvVar: MARIMO_TOKEN
+    allowRemoteHosts: []
 ```
 
-The plugin denies non-loopback targets by default. Add a hostname to `allowRemoteHosts` to pair a remote server.
+Set `tokenEnvVar` to change the token variable name. To connect to a remote server, add its hostname to `allowRemoteHosts`.
 
 ## Troubleshooting
 
-If `/marimo-pair` reports "No reachable marimo server was found" even though marimo is running, the server may not be registered for discovery. Marimo only registers servers started with `--no-token`. Its default token-authenticated servers don't appear in the registry, so either restart marimo with `--no-token` or pair by URL.
+If `/marimo-pair` reports "No reachable marimo server was found" while marimo is running, restart marimo with `--no-token`. If the server uses a token, pair by URL instead.
 
-For a token-authenticated server, set the token variable in the DeepSeek Harness process environment. The default variable is `MARIMO_TOKEN`. You can change its name with `tokenEnvVar` in the plugin configuration. Marimo prints the token when the server starts. If DeepSeek Harness was already running, restart it after setting the variable. Then run:
+For a token-protected server, set `MARIMO_TOKEN` in the environment DeepSeek Harness runs in. marimo prints the token when it starts. Restart DeepSeek Harness after setting it, then run:
 
 ```bash
 /marimo-pair http://<host>:<port>

@@ -1,7 +1,6 @@
 /**
- * Test `lib/marimo.js` against a fake server using live-verified responses.
- * Also test registry discovery under a temporary `XDG_STATE_HOME`.
- *
+ * Test `lib/marimo.js` against a fake server with live-verified responses,
+ * and registry discovery under a temporary `XDG_STATE_HOME`.
  * @module @apcamargo/dsh-marimo/integration
  */
 
@@ -170,7 +169,6 @@ function deadPid() {
 }
 
 async function main() {
-	// --- pure helpers ---------------------------------------------------------
 	assert.deepEqual(normalizeBaseUrl("http://localhost:2718/"), "http://localhost:2718");
 	assert.deepEqual(normalizeBaseUrl("http://user:pass@example.com:2718"), "http://example.com:2718");
 	assert.throws(() => normalizeBaseUrl("ftp://example.com"), (error) => error instanceof MarimoError && error.code === "DENIED");
@@ -190,7 +188,6 @@ async function main() {
 	const gonePid = await deadPid();
 	assert.equal(processAlive(gonePid), 1);
 
-	// --- fake server ----------------------------------------------------------
 	const base = { sessions: { s_v3lz54: { filename: "/tmp/nb.py", path: "/tmp/nb.py" } } };
 
 	{
@@ -338,7 +335,6 @@ async function main() {
 		await new Promise((resolve) => fake.server.close(resolve));
 	}
 
-	// --- auth -----------------------------------------------------------------
 	{
 		const fake = createFakeMarimo({ ...base, token: "sekrit" });
 		await new Promise((resolve) => fake.server.listen(0, "127.0.0.1", resolve));
@@ -364,7 +360,6 @@ async function main() {
 		await new Promise((resolve) => fake.server.close(resolve));
 	}
 
-	// --- discovery over a temporary XDG_STATE_HOME -----------------------------
 	const stateHome = await mkdtemp(path.join(tmpdir(), "marimo-pair-registry-"));
 	try {
 		const fake = createFakeMarimo({ ...base });
